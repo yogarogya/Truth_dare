@@ -1,0 +1,1270 @@
+html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎲 फैमिली Truth & Dare गेम</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Devanagari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base & Typography */
+        * {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #3b0764, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.45;
+            animation: floatOrb 10s infinite alternate ease-in-out;
+        }
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            background: #ec4899;
+            top: -80px;
+            left: -80px;
+        }
+        .orb-2 {
+            width: 320px;
+            height: 320px;
+            background: #6366f1;
+            bottom: -100px;
+            right: -80px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 40px) scale(1.1); }
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Vibrant Action Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+        .btn-primary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-truth {
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.35);
+        }
+        .btn-dare {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.35);
+        }
+        .btn-random {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.35);
+        }
+
+        /* Screen Transitions */
+        .screen {
+            display: none;
+            animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Challenge Card Flip Animation */
+        .flip-container {
+            perspective: 1000px;
+        }
+        .flip-card {
+            animation: flipIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            transform-style: preserve-3d;
+        }
+        @keyframes flipIn {
+            0% { transform: rotateY(-90deg) scale(0.9); opacity: 0; }
+            100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+        }
+
+        /* Wheel Pointer */
+        .wheel-pointer {
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 30px solid #facc15;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+            z-index: 20;
+        }
+
+        /* Emoji Picker Scrollbar */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Confetti Canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Pulse Glow for Spin Button */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+            50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+        }
+        .spin-center-btn {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen select-none">
+
+    <!-- Background Decorative Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Confetti Overlay Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 glass-card border-x-0 border-t-0 px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🎲</span>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold leading-tight bg-gradient-to-r from-amber-300 via-pink-300 to-indigo-200 bg-clip-text text-transparent">
+                        फैमिली Truth & Dare
+                    </h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Scoreboard Button -->
+                <button id="btnScoreboard" onclick="openScoreboard()" title="स्कोरबोर्ड" class="glass-btn w-10 h-10 rounded-xl flex items-center justify-center text-lg hover:bg-white/20 hidden">
+                    🏆
+                </button>
+                <!-- Edit Players Button -->
+                <button id="btnEditPlayers" onclick="goToSetup()" title="खिलाड़ी बदलें" class="glass-btn w-10 h-10 rounded-xl flex items-center justify-center text-lg hover:bg-white/20 hidden">
+                    👥
+                </button>
+                <!-- Reset Game Button -->
+                <button id="btnResetGame" onclick="openResetModal()" title="गेम रीसेट करें" class="glass-btn w-10 h-10 rounded-xl flex items-center justify-center text-lg hover:bg-white/20 hidden">
+                    🔄
+                </button>
+                <!-- Sound Toggle Button -->
+                <button id="btnSound" onclick="toggleSound()" title="आवाज़ बंद/चालू करें" class="glass-btn w-10 h-10 rounded-xl flex items-center justify-center text-lg hover:bg-white/20">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 py-5 flex flex-col justify-center">
+
+        <!-- ================= SCREEN 1: PLAYER SETUP ================= -->
+        <section id="screen-setup" class="screen active space-y-5">
+            <div class="text-center space-y-1">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">खिलाड़ी जोड़ें 👨‍👩‍👧‍👦</h2>
+                <p class="text-sm text-indigo-200">कम से कम 2 और अधिकतम 15 खिलाड़ी जोड़ सकते हैं</p>
+            </div>
+
+            <!-- Add Player Form Card -->
+            <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+                <!-- Avatar Picker -->
+                <div>
+                    <label class="block text-xs font-semibold text-indigo-200 mb-2">अवतार चुनें:</label>
+                    <div id="emojiPicker" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                        <!-- Emojis injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Name Input & Add Button -->
+                <div class="flex gap-2">
+                    <input type="text" id="playerNameInput" maxlength="16" placeholder="खिलाड़ी का नाम लिखें..."
+                        class="flex-1 bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white placeholder-indigo-200/60 focus:outline-none focus:ring-2 focus:ring-pink-400 text-base font-medium"
+                        onkeypress="if(event.key === 'Enter') addPlayer()">
+                    <button onclick="addPlayer()" class="btn-primary px-5 py-3 rounded-2xl font-bold text-white text-base shrink-0">
+                        + जोड़ें
+                    </button>
+                </div>
+            </div>
+
+            <!-- Players List -->
+            <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-indigo-100">जुड़े हुए खिलाड़ी (<span id="playerCount">0</span>/15)</span>
+                    <button onclick="addSamplePlayers()" class="text-xs text-amber-300 hover:underline font-semibold">
+                        ✨ डेमो खिलाड़ी जोड़ें
+                    </button>
+                </div>
+                <div id="playersList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    <!-- Players injected by JS -->
+                </div>
+                <div id="emptyPlayersMsg" class="text-center py-6 text-indigo-200/70 text-sm">
+                    अभी कोई खिलाड़ी नहीं जुड़ा है। ऊपर नाम लिखकर जोड़ें!
+                </div>
+            </div>
+
+            <!-- Start Game Button -->
+            <button id="btnStartGame" onclick="startGame()" disabled class="btn-primary w-full py-4 rounded-2xl font-extrabold text-xl text-white tracking-wide">
+                खेल शुरू करें 🎲
+            </button>
+        </section>
+
+        <!-- ================= SCREEN 2: SPIN THE WHEEL ================= -->
+        <section id="screen-wheel" class="screen space-y-5">
+            <!-- Mode Toggle -->
+            <div class="flex items-center justify-between glass-card rounded-2xl px-4 py-2.5">
+                <span class="text-xs sm:text-sm font-semibold text-indigo-100">खेलने का तरीका:</span>
+                <div class="flex bg-black/30 rounded-xl p-1 gap-1">
+                    <button id="modeSpinBtn" onclick="setTurnMode('spin')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-500 text-white transition">
+                        🎡 स्पिन व्हील
+                    </button>
+                    <button id="modeSeqBtn" onclick="setTurnMode('sequential')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-indigo-200 hover:text-white transition">
+                        ➡️ बारी-बारी
+                    </button>
+                </div>
+            </div>
+
+            <!-- Spin Wheel Container -->
+            <div id="wheelModeContainer" class="flex flex-col items-center space-y-4">
+                <div class="relative flex flex-col items-center justify-center w-full max-w-[330px] aspect-square mx-auto">
+                    <!-- Top Pointer -->
+                    <div class="wheel-pointer absolute -top-3 left-1/2 -translate-x-1/2"></div>
+                    <!-- Canvas -->
+                    <canvas id="wheelCanvas" class="w-full h-full rounded-full shadow-2xl border-4 border-white/25"></canvas>
+                    <!-- Center Spin Button -->
+                    <button id="btnSpinCenter" onclick="spinWheel()" class="spin-center-btn absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 border-4 border-white text-slate-900 font-black text-sm shadow-xl flex flex-col items-center justify-center leading-tight active:scale-90 transition">
+                        <span>घुमाएं</span>
+                        <span class="text-[10px] font-extrabold opacity-80">SPIN</span>
+                    </button>
+                </div>
+
+                <p id="spinStatusText" class="text-center text-sm font-semibold text-amber-200 h-6">
+                    व्हील घुमाने के लिए बीच वाले बटन पर टैप करें!
+                </p>
+            </div>
+
+            <!-- Sequential Mode Container -->
+            <div id="seqModeContainer" class="hidden glass-card rounded-3xl p-6 text-center space-y-5">
+                <p class="text-sm text-indigo-200 font-semibold">अगली बारी (Next Turn):</p>
+                <div class="flex flex-col items-center gap-2">
+                    <div id="seqAvatar" class="w-24 h-24 rounded-full bg-white/15 border-2 border-amber-300 flex items-center justify-center text-5xl shadow-lg">
+                        🦁
+                    </div>
+                    <h3 id="seqName" class="text-2xl font-extrabold text-white mt-1">खिलाड़ी</h3>
+                </div>
+                <button onclick="selectSequentialPlayer()" class="btn-primary w-full py-4 rounded-2xl font-extrabold text-lg text-white">
+                    बारी शुरू करें ➡️
+                </button>
+            </div>
+
+            <!-- Mini Remaining Counter -->
+            <div class="flex justify-center gap-4 text-xs font-semibold text-indigo-200">
+                <span class="glass-card px-3 py-1.5 rounded-full">🤫 ट्रुथ बचे: <b id="wheelTruthCount" class="text-sky-300">30/30</b></span>
+                <span class="glass-card px-3 py-1.5 rounded-full">🔥 डेयर बचे: <b id="wheelDareCount" class="text-orange-300">30/30</b></span>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 3: CHOOSE TRUTH OR DARE ================= -->
+        <section id="screen-choice" class="screen space-y-6">
+            <!-- Selected Player Banner -->
+            <div class="glass-card rounded-3xl p-5 text-center space-y-2 border-amber-400/40">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">
+                    🎯 अब इनकी बारी है!
+                </span>
+                <div id="choiceAvatar" class="text-6xl my-2 animate-bounce">🦁</div>
+                <h2 id="choicePlayerName" class="text-3xl font-black text-white">नाम</h2>
+                <p class="text-xs text-indigo-200">वर्तमान स्कोर: <b id="choicePlayerScore" class="text-amber-300">0</b> पॉइंट्स</p>
+            </div>
+
+            <!-- Choice Buttons -->
+            <div class="space-y-3">
+                <button onclick="pickChallenge('truth')" class="btn-truth w-full p-5 rounded-3xl flex items-center justify-between text-left active:scale-95 transition">
+                    <div>
+                        <div class="text-2xl font-black text-white">सच्चाई (Truth)</div>
+                        <div class="text-xs text-sky-100 mt-0.5">ईमानदारी से सवाल का जवाब दें</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-4xl">🤫</div>
+                        <div id="choiceTruthCount" class="text-[11px] font-bold bg-black/25 px-2 py-0.5 rounded-full mt-1">30/30</div>
+                    </div>
+                </button>
+
+                <button onclick="pickChallenge('dare')" class="btn-dare w-full p-5 rounded-3xl flex items-center justify-between text-left active:scale-95 transition">
+                    <div>
+                        <div class="text-2xl font-black text-white">हिम्मत (Dare)</div>
+                        <div class="text-xs text-orange-100 mt-0.5">मज़ेदार चैलेंज पूरा करके दिखाएं</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-4xl">🔥</div>
+                        <div id="choiceDareCount" class="text-[11px] font-bold bg-black/25 px-2 py-0.5 rounded-full mt-1">30/30</div>
+                    </div>
+                </button>
+
+                <button onclick="pickChallenge('random')" class="btn-random w-full p-4 rounded-3xl flex items-center justify-center gap-3 active:scale-95 transition">
+                    <span class="text-2xl">🎲</span>
+                    <span class="text-xl font-extrabold text-white">किस्मत (Random)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= SCREEN 4: CHALLENGE CARD & TIMER ================= -->
+        <section id="screen-challenge" class="screen space-y-4">
+            <!-- Player Mini Header -->
+            <div class="flex items-center justify-between glass-card rounded-2xl px-4 py-2.5">
+                <div class="flex items-center gap-2">
+                    <span id="chalAvatar" class="text-2xl">🦁</span>
+                    <span id="chalPlayerName" class="font-bold text-base text-white">नाम</span>
+                </div>
+                <span id="chalBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase">
+                    सच्चाई (Truth)
+                </span>
+            </div>
+
+            <!-- Flip Challenge Card -->
+            <div class="flip-container">
+                <div id="challengeCardBox" class="flip-card glass-card rounded-3xl p-6 sm:p-7 min-h-[210px] flex flex-col items-center justify-center text-center relative overflow-hidden border-2">
+                    <div id="chalIconBg" class="text-5xl mb-3">🤫</div>
+                    <p id="chalText" class="text-xl sm:text-2xl font-bold leading-relaxed text-white">
+                        सवाल यहाँ दिखेगा...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Built-in Countdown Timer -->
+            <div class="glass-card rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-indigo-200 flex items-center gap-1">⏱️ टाइमर (Timer)</span>
+                    <div id="timerDisplay" class="text-2xl font-black tracking-wider text-amber-300 font-mono">
+                        00:00
+                    </div>
+                </div>
+                <!-- Quick Set Buttons -->
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="setTimer(30)" class="glass-btn py-1.5 rounded-xl text-xs font-bold hover:bg-white/20">30 सेकंड</button>
+                    <button onclick="setTimer(60)" class="glass-btn py-1.5 rounded-xl text-xs font-bold hover:bg-white/20">1 मिनट</button>
+                    <button onclick="setTimer(120)" class="glass-btn py-1.5 rounded-xl text-xs font-bold hover:bg-white/20">2 मिनट</button>
+                    <button onclick="setTimer(300)" class="glass-btn py-1.5 rounded-xl text-xs font-bold hover:bg-white/20">5 मिनट</button>
+                </div>
+                <!-- Timer Controls -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnTimerToggle" onclick="toggleTimer()" class="bg-emerald-500/80 hover:bg-emerald-500 py-2 rounded-xl text-sm font-bold text-white transition active:scale-95">
+                        ▶️ शुरू करें
+                    </button>
+                    <button onclick="resetTimer()" class="bg-white/15 hover:bg-white/25 py-2 rounded-xl text-sm font-bold text-white transition active:scale-95">
+                        ⏹️ रीसेट
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2.5 pt-1">
+                <button onclick="completeChallenge()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/30 font-extrabold text-lg text-white active:scale-95 transition">
+                    ✅ पूरा किया (+10 पॉइंट्स)
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="changeQuestion()" class="glass-btn py-3.5 rounded-2xl font-bold text-sm text-amber-200 hover:bg-white/20">
+                        🔄 सवाल बदलें
+                    </button>
+                    <button onclick="giveUpChallenge()" class="bg-rose-500/25 border border-rose-400/40 py-3.5 rounded-2xl font-bold text-sm text-rose-200 hover:bg-rose-500/35 active:scale-95 transition">
+                        ❌ हार मानी (0 पॉइंट्स)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= MODAL: SCOREBOARD ================= -->
+    <div id="modalScoreboard" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                <h3 class="text-xl font-extrabold text-amber-300 flex items-center gap-2">🏆 लाइव स्कोरबोर्ड</h3>
+                <button onclick="closeScoreboard()" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div id="scoreboardList" class="space-y-2.5 overflow-y-auto flex-1 pr-1">
+                <!-- Scores injected by JS -->
+            </div>
+            <button onclick="closeScoreboard()" class="btn-primary w-full py-3 rounded-2xl font-bold text-white">
+                बंद करें
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: RESET CONFIRMATION ================= -->
+    <div id="modalReset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass-card w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
+            <div class="text-4xl">🔄</div>
+            <h3 class="text-xl font-extrabold text-white">गेम रीसेट करें?</h3>
+            <p class="text-sm text-indigo-200">सभी खिलाड़ियों के पॉइंट्स शून्य हो जाएंगे और सभी सवाल फिर से शुरू होंगे।</p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeResetModal()" class="glass-btn py-3 rounded-2xl font-bold text-white">नहीं</button>
+                <button onclick="confirmResetGame()" class="bg-rose-500 hover:bg-rose-600 py-3 rounded-2xl font-bold text-white active:scale-95 transition">हाँ, रीसेट करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900/95 border border-white/20 text-white text-sm font-bold shadow-2xl text-center max-w-[90vw]">
+        नोटिफिकेशन
+    </div>
+
+    <script>
+        /* =========================================================
+           1. EXACT DATA: 30 DARES & 30 TRUTHS (VERBATIM IN HINDI)
+           ========================================================= */
+        const ALL_DARES = [
+            "कमरे के एक कोने से दूसरे कोने तक मेंढक की तरह उछलकर जाएं।",
+            "बिना दांत दिखाए अगले 2 मिनट तक बात करें।",
+            "परिवार के किसी एक सदस्य की नकल (Mimicry) करके दिखाएं।",
+            "अपनी पसंदीदा फिल्म का कोई मशहूर डायलॉग पूरे जोश के साथ बोलें।",
+            "अगले 3 राउंड तक हर बात के अंत में \"म्याऊं\" बोलें।",
+            "आंखों पर पट्टी बांधकर किचन की 3 चीजों को सूंघकर पहचानें।",
+            "बिना संगीत के 30 सेकंड तक मज़ेदार डांस करें।",
+            "अपने बचपन की कोई सबसे मज़ेदार या शरारती हरकत सबको सुनाएं।",
+            "एक गिलास पानी बिना हाथ लगाए पीने की कोशिश करें।",
+            "उल्टा चलकर दरवाजे तक जाएं और वापस आएं।",
+            "अपने नाम की स्पेलिंग उल्टी (पीछे से आगे) बोलकर सुनाएं।",
+            "परिवार के हर सदस्य की एक-एक अच्छी आदत की तारीफ करें।",
+            "मुंह में बिस्किट या पानी भरकर कोई गाना गुनगुनाएं और बाकी लोग उसे पहचानें।",
+            "1 मिनट तक बिना पलक झपकाए किसी एक व्यक्ति को घूरें।",
+            "किसी जानवर की आवाज निकालें और परिवार के लोग पहचानें कि वह कौन सा जानवर है।",
+            "अपनी कोहनी से अपनी नाक छूने की कोशिश करें।",
+            "अगले 5 मिनट तक केवल इशारों में बात करें, एक भी शब्द न बोलें।",
+            "सिर पर कोई किताब रखकर पूरे कमरे का एक चक्कर लगाएं, किताब गिरनी नहीं चाहिए।",
+            "अपने बाएं हाथ (या जो हाथ आप कम इस्तेमाल करते हैं) से अपना नाम कागज पर लिखें।",
+            "किसी पुराने गाने पर शास्त्रीय (Classical) डांस के स्टेप्स करके दिखाएं।",
+            "रसोई से कोई ऐसी चीज़ लाकर खाएं जो आपको कम पसंद हो (जैसे नींबू का एक टुकड़ा या अदरक)।",
+            "अगले 2 राउंड तक एक पैर पर खड़े होकर खेलें।",
+            "न्यूज़ एंकर की तरह परिवार की आज की दिनचर्या की ब्रेकिंग न्यूज़ सुनाएं।",
+            "किसी भी एक सदस्य के साथ 'स्टेरिंग कॉन्टेस्ट' (एक-दूसरे को देखने की प्रतियोगिता) करें, जो पहले हंसेगा या पलक झपकाएगा वह हारेगा।",
+            "अपने फोन की गैलरी की सबसे पुरानी या सबसे अजीब फोटो सबको दिखाएं।",
+            "10 बार उठक-बैठक लगाएं।",
+            "एक मिनट तक लगातार हंसते रहें, चाहे हंसी आए या न आए।",
+            "अपने दाएं बैठे व्यक्ति के लिए एक छोटा सा गाना या शायरी तुरंत बनाकर सुनाएं।",
+            "किसी भी चीज़ को (जैसे तकिया या रिमोट) बेचने के लिए एक मज़ेदार टीवी विज्ञापन (Ad) करके दिखाएं।",
+            "परिवार के सबसे छोटे सदस्य की तरह रोने या जिद करने की एक्टिंग करें।"
+        ];
+
+        const ALL_TRUTHS = [
+            "बचपन में की गई आपकी सबसे बड़ी शरारत क्या थी, जिसके बारे में घरवालों को आज तक पता नहीं चला?",
+            "परिवार में सबसे ज्यादा नाटक (Drama) कौन करता है?",
+            "आपने आखिरी बार कब और किस बात पर झूठ बोला था?",
+            "परिवार के किस सदस्य की कौन सी आदत आपको सबसे ज्यादा अजीब या मज़ेदार लगती है?",
+            "आपकी सबसे अजीब खाने की पसंद (Weird food combination) क्या है?",
+            "क्या आपने कभी किसी का सीक्रेट गलती से सबके सामने खोल दिया है?",
+            "परिवार में सबसे अच्छा खाना कौन बनाता है और सबसे खराब किसका होता है?",
+            "बचपन में आपका सबसे अजीब निकनेम (चिढ़ाने वाला नाम) क्या था?",
+            "अगर आपको एक दिन के लिए घर का मुखिया बना दिया जाए, तो आप सबसे पहला नियम क्या बदलेंगे?",
+            "आपने सबसे महंगा तोहफा खुद को या किसी और को क्या दिया है?",
+            "किस चीज़ से आपको सबसे ज्यादा डर लगता है (जैसे छिपकली, अंधेरा, या ऊंचाई)?",
+            "क्या आपने कभी किसी पार्टी या फंक्शन में जाने से बचने के लिए बीमारी का बहाना बनाया है?",
+            "परिवार में सबसे ज्यादा समय तैयार होने में किसे लगता है?",
+            "आपकी सबसे बुरी आदत क्या है जिसे आप बदलना चाहते हैं?",
+            "क्या आपने कभी किसी की प्लेट से चुपके से खाना चुराकर खाया है?",
+            "आपका सबसे बड़ा क्रश (Celebrity Crush) कौन है या रह चुका है?",
+            "अगर आपकी लॉटरी लग जाए, तो सबसे पहले आप क्या खरीदेंगे?",
+            "किस फिल्म को देखकर आप सबसे ज्यादा रोए थे?",
+            "परिवार के किस सदस्य से आप अपनी हर बात शेयर करते हैं?",
+            "क्या आपने कभी किसी को दिया हुआ गिफ्ट दोबारा किसी और को (Re-gift) दिया है?",
+            "आप बिना नहाए लगातार कितने दिनों तक रहे हैं?",
+            "स्कूल या कॉलेज के समय की आपकी सबसे शर्मनाक (Embarrassing) घटना कौन सी है?",
+            "घर में सबसे ज्यादा आलसी कौन है?",
+            "क्या आपने कभी किसी के फोन के मैसेज चुपके से पढ़े हैं?",
+            "आपकी कौन सी ऐसी ख्वाहिश है जो अभी तक अधूरी है?",
+            "परिवार के किस सदस्य की डांट से आपको सबसे ज्यादा डर लगता है?",
+            "क्या आपने कभी कोई ऐसी चीज़ तोड़ी है जिसका इल्जाम किसी और पर लगा दिया हो?",
+            "आप अकेले में (जब कोई न देख रहा हो) क्या अजीब हरकत करते हैं?",
+            "परिवार के साथ बिताया गया आपका सबसे यादगार पल कौन सा है?",
+            "अगर आपको अपने जीवन के किसी एक दिन को दोबारा जीने का मौका मिले, तो वह कौन सा दिन होगा?"
+        ];
+
+        const AVATARS = ["👨", "👩", "👦", "👧", "👴", "👵", "🦁", "🐼", "🦊", "👑", "🦄", "🐸", "🤖", "🦋", "🌟"];
+        const WHEEL_COLORS = [
+            "#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b",
+            "#ef4444", "#06b6d4", "#d946ef", "#84cc16", "#f97316",
+            "#6366f1", "#14b8a6", "#e11d48", "#eab308", "#0ea5e9"
+        ];
+
+        /* =========================================================
+           2. GAME STATE
+           ========================================================= */
+        let players = [];
+        let selectedEmoji = AVATARS[0];
+        let remainingTruths = [];
+        let remainingDares = [];
+        let turnMode = "spin"; // 'spin' | 'sequential'
+        let sequentialIndex = 0;
+        let selectedPlayerIndex = 0;
+        let currentChallengeType = "truth";
+        let soundEnabled = true;
+
+        // Wheel State
+        let wheelAngle = 0;
+        let isSpinning = false;
+
+        // Timer State
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        /* =========================================================
+           3. WEB AUDIO API SOUND ENGINE
+           ========================================================= */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        const SoundFX = {
+            playTone(freq, type, duration, vol = 0.15, delay = 0) {
+                if (!soundEnabled) return;
+                initAudio();
+                if (!audioCtx) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + duration);
+                } catch (e) {}
+            },
+            tick() {
+                this.playTone(680, 'triangle', 0.04, 0.12);
+            },
+            click() {
+                this.playTone(520, 'sine', 0.06, 0.1);
+            },
+            win() {
+                this.playTone(523.25, 'triangle', 0.15, 0.18, 0);
+                this.playTone(659.25, 'triangle', 0.15, 0.18, 0.12);
+                this.playTone(783.99, 'triangle', 0.25, 0.2, 0.24);
+                this.playTone(1046.5, 'sine', 0.35, 0.22, 0.38);
+            },
+            celebrate() {
+                const notes = [523, 659, 784, 1046, 784, 1046];
+                notes.forEach((n, i) => {
+                    this.playTone(n, 'sine', 0.16, 0.18, i * 0.09);
+                });
+            },
+            beep() {
+                this.playTone(880, 'square', 0.2, 0.15, 0);
+                this.playTone(880, 'square', 0.2, 0.15, 0.28);
+                this.playTone(1100, 'square', 0.4, 0.18, 0.56);
+            }
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) SoundFX.click();
+            showToast(soundEnabled ? 'आवाज़ चालू है 🔊' : 'आवाज़ बंद है 🔇');
+        }
+
+        /* =========================================================
+           4. INITIALIZATION & UTILITY FUNCTIONS
+           ========================================================= */
+        window.onload = function () {
+            renderEmojiPicker();
+            shufflePools();
+            renderPlayersList();
+            window.addEventListener('resize', () => {
+                if (document.getElementById('screen-wheel').classList.contains('active')) {
+                    drawWheel();
+                }
+            });
+        };
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function shufflePools() {
+            remainingTruths = shuffleArray(ALL_TRUTHS);
+            remainingDares = shuffleArray(ALL_DARES);
+            updateRemainingCounters();
+        }
+
+        function updateRemainingCounters() {
+            const tStr = `${remainingTruths.length}/${ALL_TRUTHS.length}`;
+            const dStr = `${remainingDares.length}/${ALL_DARES.length}`;
+            document.getElementById('wheelTruthCount').textContent = tStr;
+            document.getElementById('wheelDareCount').textContent = dStr;
+            document.getElementById('choiceTruthCount').textContent = tStr;
+            document.getElementById('choiceDareCount').textContent = dStr;
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2400);
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            const isSetup = (screenId === 'screen-setup');
+            document.getElementById('btnScoreboard').classList.toggle('hidden', isSetup);
+            document.getElementById('btnEditPlayers').classList.toggle('hidden', isSetup);
+            document.getElementById('btnResetGame').classList.toggle('hidden', isSetup);
+
+            if (screenId === 'screen-wheel') {
+                setTimeout(() => drawWheel(), 50);
+                updateSequentialView();
+            }
+        }
+
+        /* =========================================================
+           5. PLAYER SETUP LOGIC
+           ========================================================= */
+        function renderEmojiPicker() {
+            const container = document.getElementById('emojiPicker');
+            container.innerHTML = '';
+            AVATARS.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = emoji;
+                btn.className = `w-11 h-11 rounded-2xl text-2xl flex items-center justify-center shrink-0 transition ${
+                    emoji === selectedEmoji
+                        ? 'bg-pink-500 scale-110 shadow-lg ring-2 ring-white'
+                        : 'bg-white/10 hover:bg-white/20'
+                }`;
+                btn.onclick = () => {
+                    SoundFX.click();
+                    selectedEmoji = emoji;
+                    renderEmojiPicker();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function addPlayer() {
+            SoundFX.click();
+            const input = document.getElementById('playerNameInput');
+            const name = input.value.trim();
+            if (!name) {
+                showToast('कृपया खिलाड़ी का नाम लिखें!');
+                input.focus();
+                return;
+            }
+            if (players.length >= 15) {
+                showToast('अधिकतम 15 खिलाड़ी ही जोड़ सकते हैं!');
+                return;
+            }
+
+            players.push({
+                id: Date.now() + Math.random(),
+                name: name,
+                emoji: selectedEmoji,
+                score: 0,
+                truthsDone: 0,
+                daresDone: 0
+            });
+
+            input.value = '';
+            // Auto-cycle to next emoji for convenience
+            const nextIdx = (AVATARS.indexOf(selectedEmoji) + 1) % AVATARS.length;
+            selectedEmoji = AVATARS[nextIdx];
+            renderEmojiPicker();
+            renderPlayersList();
+        }
+
+        function addSamplePlayers() {
+            SoundFX.click();
+            const samples = [
+                { name: "पापा", emoji: "👨" },
+                { name: "मम्मी", emoji: "👩" },
+                { name: "राहुल", emoji: "👦" },
+                { name: "प्रिया", emoji: "👧" }
+            ];
+            samples.forEach(s => {
+                if (players.length < 15 && !players.some(p => p.name === s.name)) {
+                    players.push({
+                        id: Date.now() + Math.random(),
+                        name: s.name,
+                        emoji: s.emoji,
+                        score: 0,
+                        truthsDone: 0,
+                        daresDone: 0
+                    });
+                }
+            });
+            renderPlayersList();
+        }
+
+        function removePlayer(id) {
+            SoundFX.click();
+            players = players.filter(p => p.id !== id);
+            if (sequentialIndex >= players.length) sequentialIndex = 0;
+            renderPlayersList();
+        }
+
+        function renderPlayersList() {
+            const list = document.getElementById('playersList');
+            const emptyMsg = document.getElementById('emptyPlayersMsg');
+            const countEl = document.getElementById('playerCount');
+            const startBtn = document.getElementById('btnStartGame');
+
+            countEl.textContent = players.length;
+            startBtn.disabled = players.length < 2;
+
+            if (players.length === 0) {
+                list.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            list.innerHTML = players.map((p, idx) => `
+                <div class="flex items-center justify-between bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${p.emoji}</span>
+                        <div>
+                            <div class="font-bold text-white text-sm sm:text-base">${escapeHtml(p.name)}</div>
+                            <div class="text-[11px] text-indigo-200">स्कोर: ${p.score}</div>
+                        </div>
+                    </div>
+                    <button onclick="removePlayer(${p.id})" class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/40 flex items-center justify-center text-sm font-bold transition">
+                        ✕
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function startGame() {
+            if (players.length < 2) return;
+            SoundFX.win();
+            showScreen('screen-wheel');
+        }
+
+        function goToSetup() {
+            if (isSpinning) return;
+            stopTimer();
+            SoundFX.click();
+            renderPlayersList();
+            showScreen('screen-setup');
+        }
+
+        /* =========================================================
+           6. SPIN THE WHEEL & SEQUENTIAL MODE
+           ========================================================= */
+        function setTurnMode(mode) {
+            if (isSpinning) return;
+            SoundFX.click();
+            turnMode = mode;
+            const spinBtn = document.getElementById('modeSpinBtn');
+            const seqBtn = document.getElementById('modeSeqBtn');
+            const wheelBox = document.getElementById('wheelModeContainer');
+            const seqBox = document.getElementById('seqModeContainer');
+
+            if (mode === 'spin') {
+                spinBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-500 text-white transition";
+                seqBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-indigo-200 hover:text-white transition";
+                wheelBox.classList.remove('hidden');
+                seqBox.classList.add('hidden');
+                setTimeout(() => drawWheel(), 30);
+            } else {
+                seqBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-500 text-white transition";
+                spinBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-indigo-200 hover:text-white transition";
+                wheelBox.classList.add('hidden');
+                seqBox.classList.remove('hidden');
+                updateSequentialView();
+            }
+        }
+
+        function updateSequentialView() {
+            if (players.length === 0) return;
+            if (sequentialIndex >= players.length) sequentialIndex = 0;
+            const p = players[sequentialIndex];
+            document.getElementById('seqAvatar').textContent = p.emoji;
+            document.getElementById('seqName').textContent = p.name;
+        }
+
+        function selectSequentialPlayer() {
+            SoundFX.win();
+            selectedPlayerIndex = sequentialIndex;
+            sequentialIndex = (sequentialIndex + 1) % players.length;
+            openChoiceScreen();
+        }
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas || players.length === 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0) return;
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const cx = rect.width / 2;
+            const cy = rect.height / 2;
+            const radius = Math.min(cx, cy) - 2;
+            const sliceAngle = (2 * Math.PI) / players.length;
+
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            players.forEach((player, i) => {
+                const startAngle = wheelAngle + i * sliceAngle;
+                const endAngle = startAngle + sliceAngle;
+
+                // Slice Fill
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "rgba(255,255,255,0.4)";
+                ctx.stroke();
+
+                // Text & Emoji
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#ffffff";
+                ctx.shadowColor = "rgba(0,0,0,0.5)";
+                ctx.shadowBlur = 4;
+
+                const fontSize = players.length > 10 ? 11 : (players.length > 6 ? 13 : 15);
+                ctx.font = `800 ${fontSize}px 'Noto Sans Devanagari', sans-serif`;
+                const displayName = player.name.length > 9 ? player.name.slice(0, 8) + "…" : player.name;
+                ctx.fillText(`${player.emoji} ${displayName}`, radius - 14, fontSize / 3);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            if (isSpinning || players.length < 2) return;
+            initAudio();
+            isSpinning = true;
+            document.getElementById('spinStatusText').textContent = "व्हील घूम रहा है... 🎡";
+
+            const spinDuration = 4000 + Math.random() * 1200; // 4 to 5.2 seconds
+            const extraSpins = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+            const randomOffset = Math.random() * 2 * Math.PI;
+            const startAngle = wheelAngle;
+            const targetAngle = startAngle + extraSpins + randomOffset;
+            const startTime = performance.now();
+
+            const sliceAngle = (2 * Math.PI) / players.length;
+            let lastSliceIdx = -1;
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                // Smooth cubic ease-out
+                const eased = 1 - Math.pow(1 - progress, 3.5);
+                wheelAngle = startAngle + (targetAngle - startAngle) * eased;
+
+                drawWheel();
+
+                // Detect slice crossing top pointer (-PI/2) for tick sound
+                const pointerAngle = (1.5 * Math.PI - (wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                const currentSlice = Math.floor(pointerAngle / sliceAngle) % players.length;
+                if (currentSlice !== lastSliceIdx) {
+                    SoundFX.tick();
+                    lastSliceIdx = currentSlice;
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    selectedPlayerIndex = currentSlice;
+                    SoundFX.win();
+                    const winner = players[selectedPlayerIndex];
+                    document.getElementById('spinStatusText').textContent = `🎉 ${winner.emoji} ${winner.name} की बारी!`;
+                    setTimeout(() => {
+                        document.getElementById('spinStatusText').textContent = "व्हील घुमाने के लिए बीच वाले बटन पर टैप करें!";
+                        openChoiceScreen();
+                    }, 900);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        /* =========================================================
+           7. TRUTH OR DARE SELECTION & CHALLENGE CARD
+           ========================================================= */
+        function openChoiceScreen() {
+            const p = players[selectedPlayerIndex];
+            document.getElementById('choiceAvatar').textContent = p.emoji;
+            document.getElementById('choicePlayerName').textContent = p.name;
+            document.getElementById('choicePlayerScore').textContent = p.score;
+            updateRemainingCounters();
+            showScreen('screen-choice');
+        }
+
+        function drawQuestion(type) {
+            if (type === 'truth') {
+                if (remainingTruths.length === 0) {
+                    remainingTruths = shuffleArray(ALL_TRUTHS);
+                    showToast('सभी 30 ट्रुथ पूरे हुए! फिर से रीशफल किया गया 🎲');
+                }
+                const q = remainingTruths.pop();
+                updateRemainingCounters();
+                return q;
+            } else {
+                if (remainingDares.length === 0) {
+                    remainingDares = shuffleArray(ALL_DARES);
+                    showToast('सभी 30 डेयर पूरे हुए! फिर से रीशफल किया गया 🔥');
+                }
+                const q = remainingDares.pop();
+                updateRemainingCounters();
+                return q;
+            }
+        }
+
+        function pickChallenge(choice) {
+            SoundFX.click();
+            if (choice === 'random') {
+                currentChallengeType = Math.random() < 0.5 ? 'truth' : 'dare';
+            } else {
+                currentChallengeType = choice;
+            }
+            displayChallengeCard();
+            showScreen('screen-challenge');
+        }
+
+        function displayChallengeCard() {
+            const p = players[selectedPlayerIndex];
+            const questionText = drawQuestion(currentChallengeType);
+
+            document.getElementById('chalAvatar').textContent = p.emoji;
+            document.getElementById('chalPlayerName').textContent = p.name;
+
+            const badge = document.getElementById('chalBadge');
+            const cardBox = document.getElementById('challengeCardBox');
+            const iconBg = document.getElementById('chalIconBg');
+
+            if (currentChallengeType === 'truth') {
+                badge.textContent = "सच्चाई (TRUTH) 🤫";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/30 text-sky-200 border border-sky-400/40";
+                cardBox.style.borderColor = "rgba(56, 189, 248, 0.55)";
+                iconBg.textContent = "🤫";
+            } else {
+                badge.textContent = "हिम्मत (DARE) 🔥";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold bg-orange-500/30 text-orange-200 border border-orange-400/40";
+                cardBox.style.borderColor = "rgba(251, 146, 60, 0.55)";
+                iconBg.textContent = "🔥";
+            }
+
+            // Re-trigger flip animation
+            cardBox.classList.remove('flip-card');
+            void cardBox.offsetWidth;
+            cardBox.classList.add('flip-card');
+
+            document.getElementById('chalText').textContent = questionText;
+            resetTimer();
+        }
+
+        function changeQuestion() {
+            SoundFX.click();
+            displayChallengeCard();
+        }
+
+        function completeChallenge() {
+            stopTimer();
+            const p = players[selectedPlayerIndex];
+            p.score += 10;
+            if (currentChallengeType === 'truth') p.truthsDone++;
+            else p.daresDone++;
+
+            SoundFX.celebrate();
+            launchConfetti();
+            showToast(`शाबाश ${p.name}! +10 पॉइंट्स मिले 🎉`);
+
+            setTimeout(() => {
+                showScreen('screen-wheel');
+            }, 1000);
+        }
+
+        function giveUpChallenge() {
+            stopTimer();
+            SoundFX.click();
+            const p = players[selectedPlayerIndex];
+            showToast(`${p.name} ने हार मानी! कोई पॉइंट नहीं मिला 😅`);
+            showScreen('screen-wheel');
+        }
+
+        /* =========================================================
+           8. BUILT-IN COUNTDOWN TIMER
+           ========================================================= */
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const secs = String(timerSeconds % 60).padStart(2, '0');
+            const display = document.getElementById('timerDisplay');
+            display.textContent = `${mins}:${secs}`;
+            display.classList.toggle('text-rose-400', timerSeconds > 0 && timerSeconds <= 10);
+            display.classList.toggle('text-amber-300', timerSeconds === 0 || timerSeconds > 10);
+        }
+
+        function setTimer(seconds) {
+            SoundFX.click();
+            stopTimer();
+            timerSeconds = seconds;
+            updateTimerDisplay();
+        }
+
+        function toggleTimer() {
+            SoundFX.click();
+            if (isTimerRunning) {
+                stopTimer();
+            } else {
+                if (timerSeconds <= 0) {
+                    timerSeconds = 60; // Default 1 min if 0
+                    updateTimerDisplay();
+                }
+                isTimerRunning = true;
+                document.getElementById('btnTimerToggle').textContent = "⏸️ रोकें";
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                    if (timerSeconds <= 0) {
+                        stopTimer();
+                        SoundFX.beep();
+                        if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 400]);
+                        showToast("⏰ समय समाप्त हो गया!");
+                    }
+                }, 1000);
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            const btn = document.getElementById('btnTimerToggle');
+            if (btn) btn.textContent = "▶️ शुरू करें";
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+        }
+
+        /* =========================================================
+           9. SCOREBOARD & RESET MODALS
+           ========================================================= */
+        function openScoreboard() {
+            SoundFX.click();
+            const list = document.getElementById('scoreboardList');
+            const sorted = [...players].sort((a, b) => b.score - a.score);
+
+            list.innerHTML = sorted.map((p, idx) => {
+                const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+                return `
+                    <div class="flex items-center justify-between bg-white/10 border border-white/15 rounded-2xl p-3.5">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl font-black w-8 text-center">${medal}</span>
+                            <span class="text-2xl">${p.emoji}</span>
+                            <div>
+                                <div class="font-bold text-white text-base">${escapeHtml(p.name)}</div>
+                                <div class="text-[11px] text-indigo-200">🤫 ट्रुथ: ${p.truthsDone} &nbsp;|&nbsp; 🔥 डेयर: ${p.daresDone}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-black text-amber-300">${p.score}</div>
+                            <div class="text-[10px] text-indigo-200">पॉइंट्स</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('modalScoreboard');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeScoreboard() {
+            SoundFX.click();
+            const modal = document.getElementById('modalScoreboard');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openResetModal() {
+            SoundFX.click();
+            const modal = document.getElementById('modalReset');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            SoundFX.click();
+            const modal = document.getElementById('modalReset');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetGame() {
+            stopTimer();
+            players.forEach(p => {
+                p.score = 0;
+                p.truthsDone = 0;
+                p.daresDone = 0;
+            });
+            sequentialIndex = 0;
+            shufflePools();
+            closeResetModal();
+            SoundFX.click();
+            showToast('गेम सफलतापूर्वक रीसेट हो गया! 🔄');
+            showScreen('screen-wheel');
+        }
+
+        /* =========================================================
+           10. CONFETTI CELEBRATION ENGINE
+           ========================================================= */
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#ec4899', '#facc15', '#38bdf8', '#4ade80', '#a855f7', '#fb923c'];
+            const particles = [];
+
+            for (let i = 0; i < 95; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 40,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 0.85) * 18,
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    life: 1
+                });
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    if (p.life <= 0) return;
+                    active = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.45; // gravity
+                    p.rot += p.vRot;
+                    p.life -= 0.014;
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+
+                if (active) {
+                    requestAnimationFrame(render);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(render);
+        }
+    </script>
+</body>
+</html>
